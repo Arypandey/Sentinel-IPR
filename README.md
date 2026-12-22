@@ -1,0 +1,4 @@
+# Sentinel-IPR
+Sentinel IPR is a full-stack code review application that helps developers find bugs, security issues, and quality problems in their source code. Users can create an account, submit code in languages such as JavaScript and Python, and receive an analysis report with identified issues, severity levels, a quality score, and suggested fixes.
+The project combines React and TypeScript for the frontend, Node.js and Express for the backend, MongoDB for storing user and scan data, Redis and BullMQ for background processing, and Python with FastAPI for static code analysis. It also uses Google Gemini to provide understandable code explanations and improvement suggestions.
+If the AI service is unavailable, Sentinel IPR still performs rule-based static checks, making the platform useful for basic automated code review even without AI.
