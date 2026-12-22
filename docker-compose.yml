@@ -1,0 +1,113 @@
+# docker-compose.yml — Sentinel IPR Full Stack
+# Yeh file saare services (backend, frontend, python-service, mongodb, redis) ko ek saath run karti hai
+# Local development aur testing ke liye use karein
+
+services:
+  # MongoDB — Database (scans, users, reviews store karta hai)
+  mongodb:
+    image: mongo:7
+    container_name: sentinel-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - sentinel-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ping:1})"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Redis — BullMQ queue ke liye job storage
+  redis:
+    image: redis:7-alpine
+    container_name: sentinel-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - sentinel-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Python AI Service — Static analysis + Gemini AI
+  python-service:
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    container_name: sentinel-python-service
+    ports:
+      - "8000:8000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-your_gemini_api_key_here}
+      - GEMINI_MODEL=gemini-1.5-flash
+      - PYTHON_SERVICE_PORT=8000
+      - PYTHON_SERVICE_HOST=0.0.0.0
+    depends_on:
+      - redis
+    networks:
+      - sentinel-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Backend API — Express server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinel-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/sentinel-ipr
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - PYTHON_SERVICE_URL=http://python-service:8000
+      - JWT_SECRET=${JWT_SECRET:-change_this_in_production}
+      - SESSION_SECRET=${SESSION_SECRET:-change_this_in_production}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-your_github_client_id}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-your_github_client_secret}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      python-service:
+        condition: service_healthy
+    networks:
+      - sentinel-network
+
+  # Frontend — React app (served via nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sentinel-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5000
+    depends_on:
+      - backend
+    networks:
+      - sentinel-network
+
+# Named volumes (data persist rehta hai agar container restart bhi ho)
+volumes:
+  mongodb_data:
+  redis_data:
+
+# Custom network taake sabhi services ek doosre se baat kar sakein
+networks:
+  sentinel-network:
+    driver: bridge

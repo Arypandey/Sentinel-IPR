@@ -1,0 +1,6 @@
+# Sentinel IPR Python Code Analysis Service
+fastapi
+uvicorn
+pydantic
+httpx
+python-dotenv

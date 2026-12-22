@@ -1,0 +1,40 @@
+{
+  "name": "sentinel-ipr-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Sentinel IPR - AI-Powered Code Review Platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node --test src/tests"
+  },
+  "keywords": [
+    "code-review",
+    "ai",
+    "backend",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@bull-board/api": "^9.14.0",
+    "@bull-board/express": "^9.14.0",
+    "bcrypt": "^5.1.1",
+    "bullmq": "^6.7.15",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "express-session": "^1.19.0",
+    "ioredis": "^6.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true,
+    "msgpackr-extract@3.0.7": true
+  }
+}
